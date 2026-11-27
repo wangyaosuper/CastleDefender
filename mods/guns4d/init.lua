@@ -266,10 +266,10 @@ minetest.register_on_joinplayer(function(player)
     local inv = player:get_inventory()
     local listname = Guns4d.config.inventory_listname
 
+    -- CastleDefinder fields a rifle and a marksman's rifle, nothing else: the
+    -- sidearm and the shotgun are not handed out.
     local gun_list = {
-        "guns4d_pack_1:m4",
-        "guns4d_pack_1:glock21",
-        "guns4d_pack_1:m1014"
+        "guns4d_pack_1:m4"
     }
     for _, itemstring in ipairs(gun_list) do
         if not inv:contains_item(listname, itemstring) then

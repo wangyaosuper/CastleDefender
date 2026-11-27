@@ -51,21 +51,11 @@ guns4dworkbench.register_magcraft("guns4d_pack_1:45mm_magazine_13", {
 })
 
 --> Guns.
+-- CastleDefinder fields only the marksman's rifle and the M4, so no bench
+-- recipe is offered for the sidearm or the shotgun.
 guns4dworkbench.register_guncraft("guns4d_pack_1:m4", {
     recipe = {
         "default:steel_ingot 32",
-    },
-})
-
-guns4dworkbench.register_guncraft("guns4d_pack_1:m1014", {
-    recipe = {
-        "default:steel_ingot 48",
-    },
-})
-
-guns4dworkbench.register_guncraft("guns4d_pack_1:glock21", {
-    recipe = {
-        "default:steel_ingot 24",
     },
 })
 

@@ -23,8 +23,8 @@ local MONSTER = "castle_defense:land_guard"
 minetest.after(0, arena.forceload_corridor)
 
 local WAVE = {
-	first_delay = 30,  -- seconds of peace before the first wave
-	rest = 25,         -- seconds between two waves
+	first_delay = 60,  -- seconds of peace before the first wave
+	rest = 45,         -- seconds between two waves: time to mend the walls
 	base_size = 3,     -- monsters in wave 1
 	growth = 2,        -- extra monsters per wave
 	max_size = 20,     -- never send more than this at once

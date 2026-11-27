@@ -154,7 +154,13 @@ mobs:register_mob(MONSTER, {
 	dogshoot_count2_max = 8, -- seconds of marching
 	arrow = FIREBALL,
 	shoot_interval = 1.4,
-	shoot_offset = 1.0,
+	-- The stock shoot code aims from just above the shooter's own origin at a
+	-- point half a block below the target's feet, then leans the shot up by
+	-- this offset.  A tall mob like this one carries its origin a block up, so
+	-- the old value of 1.0 left the fireball falling short and chewing the
+	-- ground; 2.0 brings it up to the defender's chest whether he stands in
+	-- the plaza or up on the wall.
+	shoot_offset = 2.0,
 
 	-- fireballs do the work at range, this is the last resort up close
 	reach = 2,
@@ -193,7 +199,9 @@ mobs:register_mob(MONSTER, {
 		{name = "default:apple", chance = 3, min = 0, max = 1},
 		-- The keep cannot make sniper rounds, so the only supply of them is
 		-- what the horde carries; a bite to eat is welcome after a long watch.
-		{name = "guns4d_pack_1:338L", chance = 3, min = 1, max = 2},
+		-- A dead monster leaves a small cache of five rounds, so one pickup on
+		-- the ground is worth a full five shots.
+		{name = "guns4d_pack_1:338L", chance = 3, min = 5, max = 5},
 		{name = "farming:bread", chance = 4, min = 1, max = 1}
 	},
 
