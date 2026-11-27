@@ -55,6 +55,10 @@ function gun_default:update(dt)
     --finalize transforms
     self:update_muzzle_smoke_ent()
     self:update_transforms()
+
+    --CastleDefinder: the sniper badges the player's bag, which can be topped up
+    --at any time, so keep the counter honest even while the rifle is idle.
+    self.ammo_handler:refresh_pouch_badge()
 end
 
 local function recursive_unset_overrides(proxy, accessed)
@@ -231,19 +235,26 @@ end
 function gun_default:update_image_and_text_meta(meta)
     meta = meta or self.meta
     local ammo = self.ammo_handler.ammo
+    --CastleDefinder: a pouch fed gun (the sniper) is badged with the loose
+    --rounds the operator is carrying rather than an internal magazine, so the
+    --counter falls by exactly one with every shot.
+    local rounds = ammo.total_rounds
+    if self.ammo_handler:pouch_fed() then
+        rounds = self.ammo_handler:inventory_round_count()
+    end
     --set the counter
-    if ammo.total_rounds == 0 then
+    if rounds == 0 then
         meta:set_string("count_meta", Guns4d.config.empty_symbol)
     else
         if Guns4d.config.show_gun_inv_ammo_count then
-            meta:set_string("count_meta", tostring(ammo.total_rounds))
+            meta:set_string("count_meta", tostring(rounds))
         else
             meta:set_string("count_meta", "F")
         end
     end
     --pick the image
     local image = self.properties.inventory.inventory_image
-    if (ammo.total_rounds > 0) and not ammo.magazine_psuedo_empty then
+    if (rounds > 0) and not ammo.magazine_psuedo_empty then
         image = self.properties.inventory.inventory_image
     elseif self.properties.inventory.inventory_image_magless and ( (ammo.loaded_mag == "empty") or (ammo.loaded_mag == "") or ammo.magazine_psuedo_empty) then
         image = self.properties.inventory.inventory_image_magless

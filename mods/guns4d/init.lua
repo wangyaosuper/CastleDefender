@@ -277,36 +277,44 @@ minetest.register_on_joinplayer(function(player)
         end
     end
 
-    -- CastleDefinder rations the sniper: the keep hands out one rifle with five
-    -- rounds already in it, and every round after that has to be taken off the
-    -- horde or out of the crates behind the inner wall.  Readying happens once
-    -- per player, so quitting and rejoining is not a way to refill the rifle.
+    -- CastleDefinder rations the sniper: the keep hands out one rifle and five
+    -- loose rounds for it, and every round after that has to be taken off the
+    -- horde or out of the crates behind the inner wall.  The rifle is fed
+    -- straight from the bag, so what its counter shows is the ammunition the
+    -- player is actually carrying.  Readying happens once per player, so
+    -- quitting and rejoining is not a way to refill the rifle.
     local awm = "guns4d_pack_1:awm"
-    local function ready_sniper(stack, rounds)
+    --the rifle keeps no ammunition of its own any more: rounds left in the
+    --internal magazine of an older save are poured back into the bag, and the
+    --rifle is emptied, so the counter and the ammunition on the shelf agree.
+    local function empty_sniper(stack)
         local meta = stack:get_meta()
+        local pool = meta:get_int("guns4d_total_rounds")
         meta:set_string("guns4d_loaded_mag", "empty")
-        meta:set_string("guns4d_loaded_rounds", minetest.serialize({["guns4d_pack_1:338L"] = rounds}))
-        meta:set_int("guns4d_total_rounds", rounds)
-        meta:set_string("guns4d_chambered_round", "guns4d_pack_1:338L")
-        --keep the inventory badge honest before the rifle is first wielded.
-        meta:set_string("count_meta", Guns4d.config.show_gun_inv_ammo_count and tostring(rounds) or "F")
-        return stack
+        meta:set_string("guns4d_loaded_rounds", minetest.serialize({}))
+        meta:set_int("guns4d_total_rounds", 0)
+        meta:set_string("guns4d_chambered_round", "empty")
+        return pool
     end
     local player_meta = player:get_meta()
-    if player_meta:get_string("castle_defense_sniper_readied") ~= "true" then
-        local readied = false
-        --saves from before the rifle was changed over carry it empty, so ready
-        --whatever is already in the inventory rather than handing out a second.
-        for i = 1, inv:get_size(listname) do
-            local stack = inv:get_stack(listname, i)
-            if stack:get_name() == awm then
-                inv:set_stack(listname, i, ready_sniper(stack, 5))
-                readied = true
+    local first_time = player_meta:get_string("castle_defense_sniper_readied") ~= "true"
+    local has_awm = false
+    for i = 1, inv:get_size(listname) do
+        local stack = inv:get_stack(listname, i)
+        if stack:get_name() == awm then
+            has_awm = true
+            local pool = empty_sniper(stack)
+            inv:set_stack(listname, i, stack)
+            if pool > 0 then
+                inv:add_item(listname, "guns4d_pack_1:338L "..pool)
             end
         end
-        if not readied then
-            inv:add_item(listname, ready_sniper(ItemStack(awm), 5))
+    end
+    if first_time then
+        if not has_awm then
+            inv:add_item(listname, ItemStack(awm))
         end
+        inv:add_item(listname, "guns4d_pack_1:338L 5")
         player_meta:set_string("castle_defense_sniper_readied", "true")
     end
     --the rifle is fed loose cartridges now, so spare magazines from older saves

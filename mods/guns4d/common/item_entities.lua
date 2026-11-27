@@ -34,7 +34,16 @@ function Guns4d.register_item(itemstring, def)
     Guns4d.registered_items[itemstring] = def
 end
 
-local def = table.copy(minetest.registered_entities["__builtin:item"])
+-- CastleDefinder: the stock item entity keeps `on_activate`, its initial
+-- properties and `age` behind a metatable (minetest_game's default/item_entity
+-- layers its own overrides over the builtin one).  `table.copy` only takes the
+-- plain fields, so the copy would be left without `on_activate` -- and since
+-- that is what sets `age`, the very first on_step would crash trying to add to
+-- a nil.  Keep the copied entity looking up at the original for anything it
+-- does not define itself.
+local base = minetest.registered_entities["__builtin:item"]
+local def = table.copy(base)
+setmetatable(def, {__index = base})
 def.visual = "mesh"
 def.visual_size = {x=1,y=1,z=1}
 def.set_item = function(self, item)

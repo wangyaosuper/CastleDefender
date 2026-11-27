@@ -282,6 +282,36 @@ function Ammo_handler:chamber_from_inventory()
         self:update_meta()
     end
 end
+--- CastleDefinder: does this gun feed straight out of the operator's bag?  The
+-- sniper does: it is rationed and it is not magazine fed, so its badge is the
+-- loose rounds the player is carrying rather than an internal magazine count.
+function Ammo_handler:pouch_fed()
+    local ammo_props = self.gun.properties.ammo
+    return (ammo_props ~= nil) and (ammo_props.finite == true) and (not ammo_props.magazine_only)
+end
+--- CastleDefinder: how many rounds the gun will accept that the operator is
+-- carrying right now.
+function Ammo_handler:inventory_round_count()
+    local accepted = self.gun.accepted_rounds
+    local count = 0
+    for _, stack in pairs(self.inventory:get_list("main")) do
+        if accepted[stack:get_name()] then
+            count = count + stack:get_count()
+        end
+    end
+    return count
+end
+--- CastleDefinder: keep a pouch fed gun's badge in step with the bag, which can
+-- change at any moment -- rounds off the horde, a refill out of the crates
+-- behind the inner wall -- and not only when the rifle itself is handled.
+function Ammo_handler:refresh_pouch_badge()
+    if not self:pouch_fed() then return end
+    local count = self:inventory_round_count()
+    if count ~= self.pouch_badge_count then
+        self.pouch_badge_count = count
+        self:update_meta()
+    end
+end
 function Ammo_handler:inventory_has_ammo(only_cartridges)
     local inv = self.inventory
     local gun = self.gun

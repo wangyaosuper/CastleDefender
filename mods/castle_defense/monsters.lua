@@ -123,6 +123,24 @@ local function facing_wall(self, pos)
 	return minetest.get_node(ahead).name == WALL_NODE
 end
 
+-- The staging ground is further from the keep than a monster can see, and the
+-- stock mob gives up on any target beyond its own view range -- aim it straight
+-- at the capture zone from out in the plain and it would drop the goal and just
+-- wander.  So a marching monster is pointed at the next leg of the journey: a
+-- point towards the keep that is always close enough to chase.
+local MARCH_STEP = 40 -- how far ahead a marching monster aims
+
+local function march_waypoint(pos)
+	local goal = arena.capture_center()
+	local dx, dz = goal.x - pos.x, goal.z - pos.z
+	local span = math.sqrt(dx * dx + dz * dz)
+
+	if span <= MARCH_STEP then return goal end
+
+	local scale = MARCH_STEP / span
+	return {x = pos.x + dx * scale, y = pos.y, z = pos.z + dz * scale}
+end
+
 mobs:register_mob(MONSTER, {
 	description = "Fire Land Guard",
 	type = "monster",
@@ -164,7 +182,7 @@ mobs:register_mob(MONSTER, {
 	jump_height = 1,
 	fear_height = 0, -- never stop for a drop: the keep is the goal
 	floats = 0,
-	view_range = 80, -- spans the whole arena, so the goal is never "too far"
+	view_range = 80, -- the march is broken into waypoints inside this range
 	water_damage = 0,
 	lava_damage = 2,
 	light_damage = 0,
@@ -226,7 +244,7 @@ mobs:register_mob(MONSTER, {
 
 		if self.cd_retarget <= 0 or not self.attack or not self.attack:get_pos() then
 			self.cd_retarget = 4
-			self:go_to(arena.capture_center())
+			self:go_to(march_waypoint(pos))
 		end
 
 		-- brick in the face: stop and burn a hole through it

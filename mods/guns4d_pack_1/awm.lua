@@ -177,13 +177,13 @@ Guns4d.gun:inherit({
             offset = {gun_axial={x=2.3,y=2.8}, player_axial={x=2,y=2}},
         },
         ammo = {
-            --the sniper eats loose .338 five at a time rather than through a
-            --magazine: the keep hands out one loaded rifle, and every round
-            --after that has to be taken off the horde or out of the crates
-            --behind the inner wall. `finite` keeps it rationed even though the
-            --rest of the arsenal is issued with bottomless ammunition.
+            --the sniper is fed one loose .338 at a time straight out of the
+            --operator's bag rather than through a magazine: the counter on the
+            --rifle is the ammunition the player is actually carrying, and every
+            --shot takes one round off it. `finite` keeps it rationed even though
+            --the rest of the arsenal is issued with bottomless ammunition.
             magazine_only = false,
-            capacity = 5,
+            capacity = 1,
             accepted_rounds = {"guns4d_pack_1:338L"},
             finite = true
         },
